@@ -1,0 +1,4 @@
+# Installed by the remote build on Azure (Linux), not committed as packages.
+azure-functions==2.4.0
+psycopg[binary]==3.3.10
+psycopg-pool==3.3.4
