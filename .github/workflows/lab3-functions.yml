@@ -1,0 +1,66 @@
+# Lab 3: push to main (lab3/functions) -> test -> publish code to the Flex Consumption function app.
+#
+# Same OIDC login as the Lab 2 workflow: no passwords or publish profiles in
+# GitHub. The identity id-blog-github has only "Website Contributor" on this
+# one function app (lab3/terraform/github_access.tf).
+name: lab3-functions
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "lab3/functions/**"
+      - ".github/workflows/lab3-functions.yml"
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: lab3-functions
+  cancel-in-progress: false
+
+env:
+  # IDs, not secrets. Values: terraform output in terraform/bootstrap and lab3/terraform.
+  AZURE_CLIENT_ID: ede520f1-4e82-4368-8424-8997818c4d5d
+  AZURE_TENANT_ID: 836f831b-e92d-40f1-ab66-1710f43e1767
+  AZURE_SUBSCRIPTION_ID: e643fd7f-fdad-4009-a8f7-83c67af79345
+  FUNCTION_APP: func-iot-xfk99
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: lab3/functions
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+
+      - name: Unit tests
+        run: |
+          pip install -r requirements.txt pytest
+          python -m pytest -q tests
+
+      - name: Log in to Azure (OIDC, no secrets)
+        uses: azure/login@v3
+        with:
+          client-id: ${{ env.AZURE_CLIENT_ID }}
+          tenant-id: ${{ env.AZURE_TENANT_ID }}
+          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Publish functions (remote build on Azure)
+        uses: Azure/functions-action@v1
+        with:
+          app-name: ${{ env.FUNCTION_APP }}
+          package: lab3/functions
+          remote-build: true
+          respect-funcignore: true
