@@ -19,9 +19,10 @@
   "logging": {
     "logLevel": {
       "default": "Warning",
-      "Function": "Information",
       "Host.Results": "Information",
-      "Host.Aggregator": "Information"
+      "Host.Aggregator": "Information",
+      "Function": "Warning",
+      "Function.process_measurement.User": "Information"
     },
     "applicationInsights": {
       "samplingSettings": {
