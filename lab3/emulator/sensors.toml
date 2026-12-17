@@ -1,0 +1,42 @@
+# Sensor configuration for the emulator.
+#
+# interval_ms is the pause between two measurements of ONE sensor and must be
+# within 20..100 ms (lab limit: never faster than 20 ms per sensor).
+# The ingest URL and API key are NOT here: they come from environment
+# variables INGEST_URL and INGEST_API_KEY, so no secret ends up in git.
+
+[[sensors]]
+id = "temp-lviv-01"
+type = "temperature"
+unit = "C"
+interval_ms = 100
+lat = 49.8397
+lon = 24.0297
+base = 21.0    # typical value the random walk starts from
+step = 0.15    # max change between two measurements
+min = -40.0    # physical limits of the simulated device
+max = 85.0
+
+[[sensors]]
+id = "hum-lviv-01"
+type = "humidity"
+unit = "%"
+interval_ms = 100
+lat = 49.8419
+lon = 24.0315
+base = 55.0
+step = 0.4
+min = 0.0
+max = 100.0
+
+[[sensors]]
+id = "light-lviv-01"
+type = "light"
+unit = "lx"
+interval_ms = 100
+lat = 49.8350
+lon = 24.0144
+base = 450.0
+step = 12.0
+min = 0.0
+max = 100000.0
